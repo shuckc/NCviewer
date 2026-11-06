@@ -259,6 +259,7 @@
 
 			let motionEmittedOnLine = false;
 			let cycleStartedOnLine = false;
+			let dwellOnLine = false;
 
 			const gCodes = params['G'] || [];
 			for (const g of gCodes) {
@@ -342,7 +343,8 @@
 				}
 				else if (g === 98) setModal({ returnLevel: 'G98' });
 				else if (g === 99) setModal({ returnLevel: 'G99' });
-				else if ([0, 1, 2, 3, 4].includes(g)) setModal({ motion: `G${g}` });
+				else if (g === 4) dwellOnLine = true;   // one-shot, does not change the modal motion
+				else if ([0, 1, 2, 3].includes(g)) setModal({ motion: `G${g}` });
 				else if ([17, 18, 19].includes(g)) setModal({ plane: `G${g}` });
 			}
 
@@ -394,6 +396,13 @@
 			const jVal = params['J']?.[0] ?? 0;
 			const kVal = params['K']?.[0] ?? 0;
 			const rVal = params['R']?.[0];
+
+			if (dwellOnLine && !motionEmittedOnLine) {
+				// G04 is one-shot: emit a 0-length dwell marker at the current position and
+				// leave the modal motion (and any axis words on the line) alone.
+				addMove('G4', currentPosition.X, currentPosition.Y, currentPosition.Z, currentPosition.A, i, 0, true);
+				motionEmittedOnLine = true;
+			}
 
 			if (motionEmittedOnLine) {
 				// G28 (or future canned-cycle expansion) already emitted moves for this line

@@ -538,3 +538,14 @@ test('M05 line emits a 0-length movement with spindle off and S latched', () => 
 	assert.strictEqual(mv.state.spindleOn, false);
 	assert.strictEqual(mv.state.spindleSpeed, 6000, 'S value should remain latched across M05');
 });
+
+test('G04 is one-shot: emits a dwell marker but does not change the modal motion', () => {
+	const movements = parseGCode('G90\nG01 X10 F100\nG04 P1\nX20\n');
+	const dwell = movements.filter(m => m.command === 'G4');
+	assert.strictEqual(dwell.length, 1);
+	assert.strictEqual(dwell[0].feedLength, 0);
+	const last = movements[movements.length - 1];
+	assert.strictEqual(last.command, 'G1');
+	assert.strictEqual(last.X, 20);
+	assert.strictEqual(last.feedLength, 10);
+});
