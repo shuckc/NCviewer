@@ -950,8 +950,9 @@ Enjoy!
 		geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
 		geometry.setAttribute('color', new THREE.Float32BufferAttribute(colorsArray, 3));
 
-		const material = new THREE.LineBasicMaterial({ vertexColors: true });
+		const material = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true });
 		lineSegmentsMesh = new THREE.LineSegments(geometry, material);
+		lineSegmentsMesh.renderOrder = 1;
 		segmentsGroup.add(lineSegmentsMesh);
 
 		arrowLength = getNonEmptySegmentBox().getSize(new THREE.Vector3()).length() * 0.0084;
@@ -1188,12 +1189,14 @@ Enjoy!
 			const material = new THREE.LineBasicMaterial({
 				color,
 				depthTest: false,
+				depthWrite: false,
 				transparent: true,
 				opacity: 0.8
 			});
 
 			const geometry = new THREE.BufferGeometry().setFromPoints([from, to]);
 			const line = new THREE.Line(geometry, material);
+			line.renderOrder = -1;
 			line.userData.isAxisLine = true;
 
 			scene.add(line);
@@ -1204,6 +1207,7 @@ Enjoy!
 			const coneMaterial = new THREE.MeshBasicMaterial({
 				color,
 				depthTest: false,
+				depthWrite: false,
 				transparent: true,
 				opacity: 0.8
 			});
@@ -1211,7 +1215,7 @@ Enjoy!
 			const cone = new THREE.Mesh(coneGeometry, coneMaterial);
 			cone.position.copy(to);
 			cone.quaternion.setFromUnitVectors(up, axisDir);
-			cone.renderOrder = 1;
+			cone.renderOrder = -1;
 			cone.userData.isAxisLine = true;
 
 			scene.add(cone);
@@ -1338,9 +1342,10 @@ Enjoy!
       transparent: true,
       opacity: 0.9,
       depthTest: false,
+      depthWrite: false,
     });
     const lines = new THREE.LineSegments(geometry, material);
-    lines.renderOrder = 1;
+    lines.renderOrder = -1;
     return { object: lines, width: totalWidth, height: totalHeight };
   }
 
@@ -1374,6 +1379,7 @@ Enjoy!
       const tickMat = new THREE.LineBasicMaterial({
         color,
         depthTest: false,
+        depthWrite: false,
         transparent: true,
         opacity: 0.8,
       });
@@ -1403,6 +1409,7 @@ Enjoy!
 
         const geom = new THREE.BufferGeometry().setFromPoints([p1, p2]);
         const tickLine = new THREE.Line(geom, tickMat);
+        tickLine.renderOrder = -1;
         tickLine.userData.isAxisLine = true;
         scene.add(tickLine);
 
