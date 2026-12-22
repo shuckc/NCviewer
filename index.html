@@ -494,7 +494,9 @@
 			2 * f0);
 	camera.up.set(0, 0, 1);
 
-	const renderer = new THREE.WebGLRenderer();
+	// MSAA smooths the 1px toolpath/grid lines; pixel ratio avoids blurry upscaling on HiDPI screens.
+	const renderer = new THREE.WebGLRenderer({ antialias: true });
+	renderer.setPixelRatio(window.devicePixelRatio);
 	renderer.setSize(viewer.clientWidth, viewer.clientHeight);
 	viewer.appendChild(renderer.domElement);
 
