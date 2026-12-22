@@ -506,11 +506,8 @@
 	setViewerBackground();
 
 	const controls = new OrbitControls(camera, renderer.domElement);
-	controls.mouseButtons = {
-		LEFT: THREE.MOUSE.PAN,
-		MIDDLE: THREE.MOUSE.ROTATE,
-		RIGHT: null
-	};
+	// OrbitControls defaults: left-drag orbits, right-drag (or two-finger drag) pans,
+	// wheel / middle-drag / pinch zooms.
 	controls.screenSpacePanning = true;
 
 	const gizmo = new ViewportGizmo(camera, renderer, {
